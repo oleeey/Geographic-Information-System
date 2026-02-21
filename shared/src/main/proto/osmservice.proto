@@ -1,0 +1,245 @@
+syntax = "proto3";
+
+// package at.tugraz.oop2;
+
+option java_package = "at.tugraz.oop2";
+option java_outer_classname = "OsmServiceProto";
+
+message Amenity {
+  int64 id = 1;
+  string name = 2;
+  string geoJson = 3;
+  map<string, string> tags = 4;
+  string type = 5;
+}
+
+message Road {
+  int64 id = 1;
+  string name = 2;
+  string geoJson = 3;
+  map<string, string> tags = 4;
+  string type = 5;
+  repeated int64 child_ids = 6;
+}
+
+message ReviewRequest {
+  string userName = 1;
+  string comment = 2;
+  int32 stars = 3;
+}
+
+message ReviewResponse {
+  int64 id = 1;
+  string userName = 2;
+  string comment = 3;
+  int32 stars = 4;
+  string date = 5;
+}
+
+message getAmenityByIdRequest {
+  int64 id = 1;
+}
+
+message getAmenityByIdResponse {
+  Amenity amenity = 1;
+}
+
+message getAmenitiesInBoundingBoxRequest {
+  string type = 1;
+  double x0 = 2;  // bbox.tl.x
+  double y0 = 3;  // bbox.tl.y
+  double x1 = 4;  // bbox.br.x
+  double y1 = 5;  // bbox.br.y
+  int32 take = 6;  // max num of entries
+  int32 skip = 7;  // num of individual entries to skip
+}
+
+message getAmenitiesInCircleRequest {
+  string type = 1;
+  double radius = 2;
+  double x = 3;  // lat
+  double y = 4;  // lng
+  int32 take = 5;  // max num of entries
+  int32 skip = 6;  // num of individual entries to skip
+}
+
+message getAmenityResponse {
+  repeated Amenity amenities = 1;
+  int64 total = 2;
+}
+
+message getRoadByIdRequest {
+  int64 id = 1;
+}
+
+message getRoadByIdResponse {
+  Road road = 1;
+}
+
+message getRoadsInCircleRequest {
+  string type = 1;
+  double radius = 2;
+  double x = 3;  // lat
+  double y = 4;  // lng
+  int32 take = 5;  // max num of entries
+  int32 skip = 6;  // num of individual entries to skip
+}
+
+message getRoadsInBoundingBoxRequest {
+  string type = 1;
+  double x0 = 2;  // bbox.tl.x
+  double y0 = 3;  // bbox.tl.y
+  double x1 = 4;  // bbox.br.x
+  double y1 = 5;  // bbox.br.y
+  int32 take = 6;  // max num of entries
+  int32 skip = 7;  // num of individual entries to skip
+}
+
+message getRoadResponse {
+  repeated Road roads = 1;
+  int64 total = 2;
+}
+
+message postReviewRequest {
+  ReviewRequest review = 1;
+  int64 id = 2;  // ID of the amenity we're reviewing
+}
+
+message getReviewByIdRequest {
+  int64 amenityId = 1;
+  int64 reviewId = 2;
+}
+
+message getReviewByIdResponse {
+  ReviewResponse review = 1;
+}
+
+message getReviewRequest {
+  int64 id = 1;  // amenity id
+}
+
+message getReviewResponse {
+  repeated ReviewResponse reviews = 1;
+}
+
+message patchReviewRequest {
+  int64 amenityId = 1;
+  int64 reviewId = 2;
+  ReviewRequest review = 3;
+}
+
+message putReviewRequest {
+  int64 amenityId = 1;
+  int64 reviewId = 2;
+  ReviewRequest review = 3;
+}
+
+message putReviewResponse {
+  ReviewResponse review = 1;
+  bool wasAdded = 2;
+}
+
+message deleteReviewByIdRequest {
+  int64 amenityId = 1;
+  int64 reviewId = 2;
+}
+
+message deleteReviewByIdResponse {}
+
+message deleteReviewRequest {
+  int64 amenityId = 1;
+}
+
+message getRankingRequest {
+  string type = 1;
+  bool orderAscending = 2;
+  double x = 3;
+  double y = 4;
+}
+
+message RankedEntry {
+  double overallScore = 1;
+  double averageStars = 2;
+  int32 reviewCount = 3;
+  double distance = 4;
+  int64 id = 5;
+}
+
+message getRankingResponse {
+  repeated RankedEntry rankings = 1;
+}
+
+message getTileRequest {
+  int32 z = 1;
+  int32 x = 2;
+  int32 y = 3;
+  string layer = 4;
+}
+
+message getTileResponse {
+  bytes image = 1; // return png image
+}
+
+message getUsageRequest {
+  double x0 = 1; // bbox.tl.x
+  double y0 = 2; // bbox.tl.y
+  double x1 = 3; // bbox.br.x
+  double y1 = 4; // bbox.br.y
+}
+
+message UsageEntry {
+  string type = 1;
+  double share = 2;
+  double area = 3;
+}
+
+message getUsageResponse {
+  double area = 1;
+  repeated UsageEntry usages = 2;
+}
+
+message getRouteRequest {
+  int64 startId = 1;
+  int64 endId = 2;
+  string weighting = 3;
+}
+
+message getRouteResponse {
+  double length = 1;
+  double time = 2;
+  repeated Road roads = 3;
+}
+
+message getHeatmapRequest {
+  int32 zoom = 1;
+  int32 x = 2;
+  int32 y = 3;
+  int32 grid = 4;
+  string type = 5;
+  int32 maxScaling = 6;
+}
+
+message getHeatmapResponse {
+  bytes image = 1;  // PNG
+}
+
+service OsmService {
+  rpc getAmenityById(getAmenityByIdRequest) returns (getAmenityByIdResponse);
+  rpc getAmenitiesInBoundingBox(getAmenitiesInBoundingBoxRequest) returns (getAmenityResponse);
+  rpc getAmenitiesInCircle(getAmenitiesInCircleRequest) returns (getAmenityResponse);
+  rpc getRoadById(getRoadByIdRequest) returns (getRoadByIdResponse);
+  rpc getRoadsInBoundingBox(getRoadsInBoundingBoxRequest) returns (getRoadResponse);
+  rpc getRoadsInCircle(getRoadsInCircleRequest) returns (getRoadResponse);
+  rpc postReview(postReviewRequest) returns (ReviewResponse);
+  rpc getReviewById(getReviewByIdRequest) returns (getReviewByIdResponse);
+  rpc getReview(getReviewRequest) returns (getReviewResponse);
+  rpc patchReview(patchReviewRequest) returns (getReviewByIdResponse);
+  rpc putReview(putReviewRequest) returns (putReviewResponse);
+  rpc deleteReviewById(deleteReviewByIdRequest) returns (deleteReviewByIdResponse);
+  rpc deleteReview(deleteReviewRequest) returns (deleteReviewByIdResponse);
+  rpc getRanking(getRankingRequest) returns (getRankingResponse);
+  rpc getUsage(getUsageRequest) returns (getUsageResponse);
+  rpc getRoute(getRouteRequest) returns (getRouteResponse);
+  rpc getTile(getTileRequest) returns (getTileResponse);
+  rpc getHeatmap(getHeatmapRequest) returns (getHeatmapResponse);
+}
